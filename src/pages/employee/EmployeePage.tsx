@@ -48,6 +48,18 @@ const evaluationSelectedColumnDefs: ColDef<EmployeeSearchItem>[] = [
   { headerName: '부서', field: 'departmentName', flex: 1, minWidth: 130 }
 ];
 
+const employeeSearchCommonProps = {
+  fetchEmployees,
+  fetchDepartmentTree,
+  fetchEmployeesByDepartment,
+  getEmployeeRowId: (employee: EmployeeSearchItem) => employee.employeeId,
+  getEmployeeDisplayText: (employee: EmployeeSearchItem) =>
+    `${employee.employeeName} · ${employee.departmentName}`,
+  getDepartmentKey: (department: DepartmentTreeItem) => department.departmentCode,
+  getDepartmentTitle: (department: DepartmentTreeItem) => department.departmentName,
+  getDepartmentChildren: (department: DepartmentTreeItem) => department.children
+};
+
 export function EmployeePage() {
   const [singleOpen, setSingleOpen] = useState(false);
   const [multipleOpen, setMultipleOpen] = useState(false);
@@ -152,18 +164,9 @@ export function EmployeePage() {
 
       <EmployeeSearchModal
         open={singleOpen}
+        {...employeeSearchCommonProps}
         searchFields={singleSearchFields}
         employeeColumnDefs={singleEmployeeColumnDefs}
-        fetchEmployees={fetchEmployees}
-        fetchDepartmentTree={fetchDepartmentTree}
-        fetchEmployeesByDepartment={fetchEmployeesByDepartment}
-        getEmployeeRowId={(employee: EmployeeSearchItem) => employee.employeeId}
-        getEmployeeDisplayText={(employee: EmployeeSearchItem) =>
-          `${employee.employeeName} · ${employee.departmentName}`
-        }
-        getDepartmentKey={(department: DepartmentTreeItem) => department.departmentCode}
-        getDepartmentTitle={(department: DepartmentTreeItem) => department.departmentName}
-        getDepartmentChildren={(department: DepartmentTreeItem) => department.children}
         onCancel={() => setSingleOpen(false)}
         onConfirm={(employees) => {
           setSelectedEmployee(employees[0] ?? null);
@@ -175,19 +178,10 @@ export function EmployeePage() {
         open={multipleOpen}
         multiple
         title="평가 대상 사원 선택"
+        {...employeeSearchCommonProps}
         searchFields={evaluationSearchFields}
         employeeColumnDefs={evaluationEmployeeColumnDefs}
         selectedColumnDefs={evaluationSelectedColumnDefs}
-        fetchEmployees={fetchEmployees}
-        fetchDepartmentTree={fetchDepartmentTree}
-        fetchEmployeesByDepartment={fetchEmployeesByDepartment}
-        getEmployeeRowId={(employee: EmployeeSearchItem) => employee.employeeId}
-        getEmployeeDisplayText={(employee: EmployeeSearchItem) =>
-          `${employee.employeeName} · ${employee.departmentName}`
-        }
-        getDepartmentKey={(department: DepartmentTreeItem) => department.departmentCode}
-        getDepartmentTitle={(department: DepartmentTreeItem) => department.departmentName}
-        getDepartmentChildren={(department: DepartmentTreeItem) => department.children}
         onCancel={() => setMultipleOpen(false)}
         onConfirm={(employees) => {
           setSelectedEmployees(employees);
